@@ -1,0 +1,202 @@
+[
+ {
+  "id": "mdio-lsb-first",
+  "file": "nic_mdio.sv",
+  "find": "rdata <= {rdata[14:0], mdio_i};",
+  "replace": "rdata <= {mdio_i, rdata[15:1]};",
+  "bug": "MDIO read data shifted in LSB first (MDIO is MSB first)",
+  "expect": "PHY ID check"
+ },
+ {
+  "id": "mdio-no-release",
+  "file": "nic_mdio.sv",
+  "find": "mdio_t <= rd_q && bitno >= 7'd46;",
+  "replace": "mdio_t <= 1'b0;",
+  "bug": "MDIO master never releases the line for the PHY's read data",
+  "expect": "PHY model contention check"
+ },
+ {
+  "id": "tx-no-pad",
+  "file": "nic_eth_mac.sv",
+  "find": "st  <= (len + 11'd1 < 11'd60) ? T_PAD : T_FCS;",
+  "replace": "st  <= T_FCS;",
+  "bug": "short frames sent without padding to 60 bytes",
+  "expect": "runt counter / loopback"
+ },
+ {
+  "id": "fcs-byte-order",
+  "file": "nic_eth_mac.sv",
+  "find": "assign fcs_byte = ~crc[cnt[1:0]*8 +: 8];",
+  "replace": "assign fcs_byte = ~crc[(2'd3 - cnt[1:0])*8 +: 8];",
+  "bug": "FCS sent most significant byte first",
+  "expect": "FCS check"
+ },
+ {
+  "id": "short-ifg",
+  "file": "nic_eth_mac.sv",
+  "find": "if (cnt == 4'd11) st <= T_IDLE;",
+  "replace": "if (cnt == 4'd6) st <= T_IDLE;",
+  "bug": "inter-frame gap of 8 byte times instead of 12",
+  "expect": "SVA a_ifg"
+ },
+ {
+  "id": "runt-threshold",
+  "file": "nic_eth_mac.sv",
+  "find": "len < 12'd64, er,",
+  "replace": "len < 12'd60, er,",
+  "bug": "runt threshold ignores the 4 FCS bytes (60 instead of 64)",
+  "expect": "runt counter"
+ },
+ {
+  "id": "oversize-at-1518",
+  "file": "nic_eth_mac.sv",
+  "find": "len > 12'd1518,",
+  "replace": "len >= 12'd1518,",
+  "bug": "a legal 1518-byte frame (1514 + FCS) flagged oversize",
+  "expect": "loopback (1514 B frame)"
+ },
+ {
+  "id": "rx-er-ignored",
+  "file": "nic_eth_mac.sv",
+  "find": "                        if (gmii_rx_er) er <= 1'b1;\n                        crc <= nic_eth_pkg::crc32_byte(crc, gmii_rxd);",
+  "replace": "                        crc <= nic_eth_pkg::crc32_byte(crc, gmii_rxd);",
+  "bug": "RX_ER during the frame body not recorded",
+  "expect": "RX_ER counter"
+ },
+ {
+  "id": "fifo-full-binary-compare",
+  "file": "nic_cdc.sv",
+  "find": "assign full = (wgray == {~wq2[AW:AW-1], wq2[AW-2:0]});",
+  "replace": "assign full = (wgray == {~wq2[AW], wq2[AW-1:0]});",
+  "bug": "async FIFO full flag uses the binary-pointer compare on Gray pointers",
+  "expect": "burst integrity"
+ },
+ {
+  "id": "pulse-sync-level",
+  "file": "nic_cdc.sv",
+  "find": "assign pulse_out = s3 ^ s2;",
+  "replace": "assign pulse_out = s2;",
+  "bug": "event crossing outputs the synchronized level instead of its edge",
+  "expect": "TX frame counter"
+ },
+ {
+  "id": "partial-write-accepted",
+  "file": "nic_top.sv",
+  "find": "wire wr = reg_wr && reg_be == 4'hF;",
+  "replace": "wire wr = reg_wr;",
+  "bug": "BAR0 writes with partial byte enables modify registers",
+  "expect": "BAR0 test"
+ },
+ {
+  "id": "ur-not-counted",
+  "file": "nic_pcie_cq.sv",
+  "find": "unsupported <= !(is_wr && ok_size);",
+  "replace": "unsupported <= 1'b0;",
+  "bug": "multi-dword writes to BAR0 dropped silently, not counted",
+  "expect": "BAR0 test"
+ },
+ {
+  "id": "cpl-lower-address",
+  "file": "nic_pcie_cq.sv",
+  "find": "c_lower_addr <= {d_addr[6:2], first_byte(d_first_be)};",
+  "replace": "c_lower_addr <= {d_addr[6:2], 2'b00};",
+  "bug": "completion lower address ignores the first byte enable",
+  "expect": "PCIe model (byte read)"
+ },
+ {
+  "id": "cpl-byte-count",
+  "file": "nic_pcie_cq.sv",
+  "find": "c_byte_count <= ok_size ? byte_count(d_first_be) : 13'd0;",
+  "replace": "c_byte_count <= ok_size ? 13'd4 : 13'd0;",
+  "bug": "completion byte count always 4",
+  "expect": "PCIe model (byte read)"
+ },
+ {
+  "id": "h2c-ignores-128b",
+  "file": "nic_pcie_dma.sv",
+  "find": "assign h_to_bnd = 13'd128 - {6'd0, h_addr[6:0]};",
+  "replace": "assign h_to_bnd = 13'd128;",
+  "bug": "read requests of 128 B from unaligned addresses (can cross 4 KB)",
+  "expect": "SVA a_read_4k"
+ },
+ {
+  "id": "c2h-ignores-128b",
+  "file": "nic_pcie_dma.sv",
+  "find": "assign w_to_bnd = 13'd128 - {6'd0, w_addr[6:0]};",
+  "replace": "assign w_to_bnd = 13'd128;",
+  "bug": "posted writes of 128 B from unaligned addresses (can cross 4 KB)",
+  "expect": "SVA a_write_4k"
+ },
+ {
+  "id": "tag-freed-on-first-cpl",
+  "file": "nic_pcie_dma.sv",
+  "find": "if (m_axis_rc_tlast && rc_req_done) tag_valid[rc_tag[2:0]] <= 1'b0;",
+  "replace": "if (m_axis_rc_tlast) tag_valid[rc_tag[2:0]] <= 1'b0;",
+  "bug": "tag freed after the first of several split completions",
+  "expect": "completion error / data compare"
+ },
+ {
+  "id": "rc-offset-ignored",
+  "file": "nic_pcie_dma.sv",
+  "find": "assign rc_first_idx = tag_base[rc_tag[2:0]] + IW'(12'(rc_lo - tag_lo[rc_tag[2:0]]) >> 2);",
+  "replace": "assign rc_first_idx = tag_base[rc_tag[2:0]];",
+  "bug": "split completions placed at the start of the request's buffer slot",
+  "expect": "data compare"
+ },
+ {
+  "id": "ur-tag-leak",
+  "file": "nic_pcie_dma.sv",
+  "find": "if (rc_tag <= 8'd7 && rc_req_done) tag_valid[rc_tag[2:0]] <= 1'b0;",
+  "replace": "",
+  "bug": "an error completion does not free its tag",
+  "expect": "hang (H2C never finishes)"
+ },
+ {
+  "id": "h2c-done-early",
+  "file": "nic_pcie_dma.sv",
+  "find": "if (h2c_busy && h_rem == 0 && tag_valid == 0 && !(rq_fire && !sel_c2h)) begin",
+  "replace": "if (h2c_busy && h_rem == 0 && !(rq_fire && !sel_c2h)) begin",
+  "bug": "H2C reports done when the last request is sent, before its data returns",
+  "expect": "data compare"
+ },
+ {
+  "id": "rq-arbiter-no-hold",
+  "file": "nic_pcie_dma.sv",
+  "find": "assign sel_c2h = hold ? owner_c2h : (w_req && !h_req);",
+  "replace": "assign sel_c2h = w_req && !h_req;",
+  "bug": "RQ arbiter can switch to a read request in the middle of a multi-beat write",
+  "expect": "SVA a_beat_held"
+ },
+ {
+  "id": "pending-tag-unfrozen",
+  "file": "nic_pcie_dma.sv",
+  "find": "assign req_tag = (hold && !owner_c2h) ? tag_q : free_tag;",
+  "replace": "assign req_tag = free_tag;",
+  "bug": "tag of a stalled read request changes when a completion frees a lower tag (bug found in bring-up)",
+  "expect": "SVA a_beat_held"
+ },
+ {
+  "id": "soft-reset-ungated",
+  "file": "nic_top.sv",
+  "find": "soft_rst <= soft_req && !rq_hold;",
+  "replace": "soft_rst <= soft_req;",
+  "bug": "soft reset applied in the middle of an RQ packet",
+  "expect": "SVA a_reset_between_packets"
+ },
+ {
+  "id": "rx-accepts-bad-frame",
+  "file": "nic_top.sv",
+  "find": "if (rx_accept && rx_good_frame) begin rx_valid <= 1'b1;",
+  "replace": "if (rx_accept) begin rx_valid <= 1'b1;",
+  "bug": "frames with FCS/RX_ER/size errors handed to the host",
+  "expect": "fault soak"
+ },
+ {
+  "id": "rx-overwrites-held-buffer",
+  "file": "nic_top.sv",
+  "find": "assign rx_accept_now = rx_in_frame ? rx_accept : !rx_valid;",
+  "replace": "assign rx_accept_now = 1'b1;",
+  "bug": "a new frame is written into the buffer the host still owns",
+  "expect": "data compare"
+ }
+]

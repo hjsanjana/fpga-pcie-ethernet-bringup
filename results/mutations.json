@@ -1,0 +1,362 @@
+[
+ {
+  "id": "mdio-lsb-first",
+  "file": "nic_mdio.sv",
+  "bug": "MDIO read data shifted in LSB first (MDIO is MSB first)",
+  "expect": "PHY ID check",
+  "verdict": "KILLED",
+  "detected_by": "PHY ID check (bit-reversed ID)",
+  "failing_tests": [
+   "test_mdio_phy_bringup",
+   "test_link_flap"
+  ],
+  "first_failure": "AssertionError: {'phy_id': (33408, 17200), 'anlpar': 34691}"
+ },
+ {
+  "id": "mdio-no-release",
+  "file": "nic_mdio.sv",
+  "bug": "MDIO master never releases the line for the PHY's read data",
+  "expect": "PHY model contention check",
+  "verdict": "KILLED",
+  "detected_by": "PHY model: MDIO bus contention",
+  "failing_tests": [
+   "test_dma_completion_error",
+   "test_mdio_phy_bringup",
+   "test_loopback_random",
+   "test_fault_soak",
+   "test_rx_error_classes",
+   "test_link_flap",
+   "test_soft_reset_recovery",
+   "test_full_duplex_dma_backpressure",
+   "test_throughput"
+  ],
+  "first_failure": "AssertionError(f\"MDIO contention: MAC drives the line during read bit {i}\")"
+ },
+ {
+  "id": "tx-no-pad",
+  "file": "nic_eth_mac.sv",
+  "bug": "short frames sent without padding to 60 bytes",
+  "expect": "runt counter / loopback",
+  "verdict": "KILLED",
+  "detected_by": "loopback: short frames lost as runts",
+  "failing_tests": [
+   "test_loopback_random"
+  ],
+  "first_failure": "AssertionError: frame of 59 B never came back"
+ },
+ {
+  "id": "fcs-byte-order",
+  "file": "nic_eth_mac.sv",
+  "bug": "FCS sent most significant byte first",
+  "expect": "FCS check",
+  "verdict": "KILLED",
+  "detected_by": "loopback: every frame dropped with an FCS error",
+  "failing_tests": [
+   "test_dma_completion_error",
+   "test_mdio_phy_bringup",
+   "test_loopback_random",
+   "test_fault_soak",
+   "test_link_flap",
+   "test_soft_reset_recovery",
+   "test_full_duplex_dma_backpressure",
+   "test_throughput"
+  ],
+  "first_failure": "AssertionError: frame of 200 B never came back"
+ },
+ {
+  "id": "short-ifg",
+  "file": "nic_eth_mac.sv",
+  "bug": "inter-frame gap of 8 byte times instead of 12",
+  "expect": "SVA a_ifg",
+  "verdict": "KILLED",
+  "detected_by": "SVA `a_ifg`",
+  "failing_tests": [
+   "test_throughput"
+  ],
+  "first_failure": "%Error: nic_sva.sv:107: Assertion failed in nic_top.u_gmii_chk.a_ifg: gmii: inter-frame gap of 8 byte times"
+ },
+ {
+  "id": "runt-threshold",
+  "file": "nic_eth_mac.sv",
+  "bug": "runt threshold ignores the 4 FCS bytes (60 instead of 64)",
+  "expect": "runt counter",
+  "verdict": "KILLED",
+  "detected_by": "error-class test: a runt reached the host",
+  "failing_tests": [
+   "test_rx_error_classes"
+  ],
+  "first_failure": "AssertionError: no bad frame may reach the host"
+ },
+ {
+  "id": "oversize-at-1518",
+  "file": "nic_eth_mac.sv",
+  "bug": "a legal 1518-byte frame (1514 + FCS) flagged oversize",
+  "expect": "loopback (1514 B frame)",
+  "verdict": "KILLED",
+  "detected_by": "loopback: legal 1514-byte frame dropped",
+  "failing_tests": [
+   "test_loopback_random",
+   "test_rx_error_classes",
+   "test_soft_reset_recovery",
+   "test_throughput"
+  ],
+  "first_failure": "AssertionError: frame of 1514 B never came back"
+ },
+ {
+  "id": "rx-er-ignored",
+  "file": "nic_eth_mac.sv",
+  "bug": "RX_ER during the frame body not recorded",
+  "expect": "RX_ER counter",
+  "verdict": "KILLED",
+  "detected_by": "fault soak: frame with RX_ER accepted",
+  "failing_tests": [
+   "test_fault_soak",
+   "test_rx_error_classes"
+  ],
+  "first_failure": "AssertionError: frame wrongly accepted (phy stats {'looped': 3, 'crc_flipped': 0, 'rx_er': 1, 'dropped_fault': 0, 'dropped_link': 0, 'tx_bad_fcs': 0, 'tx_er': 0"
+ },
+ {
+  "id": "fifo-full-binary-compare",
+  "file": "nic_cdc.sv",
+  "bug": "async FIFO full flag uses the binary-pointer compare on Gray pointers",
+  "expect": "burst integrity",
+  "verdict": "KILLED",
+  "detected_by": "loopback: frame lost when the TX FIFO filled",
+  "failing_tests": [
+   "test_loopback_random",
+   "test_fault_soak",
+   "test_rx_error_classes",
+   "test_link_flap",
+   "test_soft_reset_recovery",
+   "test_full_duplex_dma_backpressure",
+   "test_throughput"
+  ],
+  "first_failure": "AssertionError: frame of 1514 B never came back"
+ },
+ {
+  "id": "pulse-sync-level",
+  "file": "nic_cdc.sv",
+  "bug": "event crossing outputs the synchronized level instead of its edge",
+  "expect": "TX frame counter",
+  "verdict": "KILLED",
+  "detected_by": "counter check (TX_FRAMES counts cycles, not frames)",
+  "failing_tests": [
+   "test_loopback_random",
+   "test_fault_soak"
+  ],
+  "first_failure": "AssertionError: {'TX_FRAMES': 27137, 'TX_UNDERRUN': 0, 'RX_GOOD': 21, 'RX_CRC': 0, ...}"
+ },
+ {
+  "id": "partial-write-accepted",
+  "file": "nic_top.sv",
+  "bug": "BAR0 writes with partial byte enables modify registers",
+  "expect": "BAR0 test",
+  "verdict": "KILLED",
+  "detected_by": "BAR0 check: byte write changed SCRATCH",
+  "failing_tests": [
+   "test_bar0_registers"
+  ],
+  "first_failure": "AssertionError: assert 170 == 287454020"
+ },
+ {
+  "id": "ur-not-counted",
+  "file": "nic_pcie_cq.sv",
+  "bug": "multi-dword writes to BAR0 dropped silently, not counted",
+  "expect": "BAR0 test",
+  "verdict": "KILLED",
+  "detected_by": "BAR0 check: `BAR_UR` count",
+  "failing_tests": [
+   "test_bar0_registers"
+  ],
+  "first_failure": "AssertionError: assert (1 - 0) == 2"
+ },
+ {
+  "id": "cpl-lower-address",
+  "file": "nic_pcie_cq.sv",
+  "bug": "completion lower address ignores the first byte enable",
+  "expect": "PCIe model (byte read)",
+  "verdict": "KILLED",
+  "detected_by": "BAR0 check: byte read returned the wrong byte",
+  "failing_tests": [
+   "test_bar0_registers"
+  ],
+  "first_failure": "AssertionError: assert b'\\x01' == b'C'"
+ },
+ {
+  "id": "cpl-byte-count",
+  "file": "nic_pcie_cq.sv",
+  "bug": "completion byte count always 4",
+  "expect": "PCIe model (byte read)",
+  "verdict": "KILLED",
+  "detected_by": "BAR0 check: byte read never completes (root complex waits for more data)",
+  "failing_tests": [
+   "test_bar0_registers"
+  ],
+  "first_failure": "SimTimeoutError"
+ },
+ {
+  "id": "h2c-ignores-128b",
+  "file": "nic_pcie_dma.sv",
+  "bug": "read requests of 128 B from unaligned addresses (can cross 4 KB)",
+  "expect": "SVA a_read_4k",
+  "verdict": "KILLED",
+  "detected_by": "SVA `a_read_4k`",
+  "failing_tests": [
+   "simulation crashed (no results.xml)"
+  ],
+  "first_failure": "AssertionError: assert False"
+ },
+ {
+  "id": "c2h-ignores-128b",
+  "file": "nic_pcie_dma.sv",
+  "bug": "posted writes of 128 B from unaligned addresses (can cross 4 KB)",
+  "expect": "SVA a_write_4k",
+  "verdict": "KILLED",
+  "detected_by": "SVA `a_write_4k`",
+  "failing_tests": [
+   "test_loopback_random",
+   "test_fault_soak",
+   "test_rx_error_classes",
+   "test_link_flap",
+   "test_soft_reset_recovery",
+   "test_full_duplex_dma_backpressure",
+   "test_throughput"
+  ],
+  "first_failure": "%Error: nic_sva.sv:65: Assertion failed in nic_top.u_dma.u_dma_chk.a_write_4k: dma: write at 0000000000083f94 crosses 4 KB"
+ },
+ {
+  "id": "tag-freed-on-first-cpl",
+  "file": "nic_pcie_dma.sv",
+  "bug": "tag freed after the first of several split completions",
+  "expect": "completion error / data compare",
+  "verdict": "KILLED",
+  "detected_by": "RTL assertion: H2C finished with bytes missing",
+  "failing_tests": [
+   "test_loopback_random",
+   "test_fault_soak",
+   "test_rx_error_classes",
+   "test_link_flap",
+   "test_soft_reset_recovery",
+   "test_full_duplex_dma_backpressure",
+   "test_throughput"
+  ],
+  "first_failure": "%Error: nic_pcie_dma.sv:298: Assertion failed in nic_top.u_dma: nic_pcie_dma: H2C finished with 12 of 60 bytes"
+ },
+ {
+  "id": "rc-offset-ignored",
+  "file": "nic_pcie_dma.sv",
+  "bug": "split completions placed at the start of the request's buffer slot",
+  "expect": "data compare",
+  "verdict": "KILLED",
+  "detected_by": "loopback byte compare",
+  "failing_tests": [
+   "test_dma_completion_error",
+   "test_mdio_phy_bringup",
+   "test_loopback_random",
+   "test_fault_soak",
+   "test_link_flap",
+   "test_soft_reset_recovery",
+   "test_full_duplex_dma_backpressure",
+   "test_throughput"
+  ],
+  "first_failure": "AssertionError: frame of 200 B came back corrupted"
+ },
+ {
+  "id": "ur-tag-leak",
+  "file": "nic_pcie_dma.sv",
+  "bug": "an error completion does not free its tag",
+  "expect": "hang (H2C never finishes)",
+  "verdict": "KILLED",
+  "detected_by": "completion-error test: H2C never finishes",
+  "failing_tests": [
+   "test_dma_completion_error"
+  ],
+  "first_failure": "TimeoutError(f\"{reg} & {mask:#x} never cleared\")"
+ },
+ {
+  "id": "h2c-done-early",
+  "file": "nic_pcie_dma.sv",
+  "bug": "H2C reports done when the last request is sent, before its data returns",
+  "expect": "data compare",
+  "verdict": "KILLED",
+  "detected_by": "SVA `a_h2c_complete`",
+  "failing_tests": [
+   "test_dma_completion_error",
+   "test_mdio_phy_bringup",
+   "test_loopback_random",
+   "test_fault_soak",
+   "test_rx_error_classes",
+   "test_link_flap",
+   "test_soft_reset_recovery",
+   "test_full_duplex_dma_backpressure",
+   "test_throughput"
+  ],
+  "first_failure": "%Error: nic_sva.sv:74: Assertion failed in nic_top.u_dma.u_dma_chk.a_h2c_complete: dma: H2C done with 0 of 512 bytes received"
+ },
+ {
+  "id": "rq-arbiter-no-hold",
+  "file": "nic_pcie_dma.sv",
+  "bug": "RQ arbiter can switch to a read request in the middle of a multi-beat write",
+  "expect": "SVA a_beat_held",
+  "verdict": "KILLED",
+  "detected_by": "PCIe model: malformed TLP (write cut by a read request)",
+  "failing_tests": [
+   "test_full_duplex_dma_backpressure",
+   "test_throughput"
+  ],
+  "first_failure": "AssertionError: assert False"
+ },
+ {
+  "id": "pending-tag-unfrozen",
+  "file": "nic_pcie_dma.sv",
+  "bug": "tag of a stalled read request changes when a completion frees a lower tag (bug found in bring-up)",
+  "expect": "SVA a_beat_held",
+  "verdict": "KILLED",
+  "detected_by": "SVA `a_beat_held`",
+  "failing_tests": [
+   "test_full_duplex_dma_backpressure",
+   "test_throughput"
+  ],
+  "first_failure": "%Error: nic_sva.sv:28: Assertion failed in nic_top.u_rq_chk.a_beat_held: RQ: beat changed while waiting for TREADY"
+ },
+ {
+  "id": "soft-reset-ungated",
+  "file": "nic_top.sv",
+  "bug": "soft reset applied in the middle of an RQ packet",
+  "expect": "SVA a_reset_between_packets",
+  "verdict": "KILLED",
+  "detected_by": "SVA `a_reset_between_packets`",
+  "failing_tests": [
+   "test_soft_reset_recovery",
+   "test_full_duplex_dma_backpressure",
+   "test_throughput"
+  ],
+  "first_failure": "%Error: nic_sva.sv:35: Assertion failed in nic_top.u_rq_chk.a_reset_between_packets: RQ: soft reset with a packet in progress (in_pkt=0 tvalid=1)"
+ },
+ {
+  "id": "rx-accepts-bad-frame",
+  "file": "nic_top.sv",
+  "bug": "frames with FCS/RX_ER/size errors handed to the host",
+  "expect": "fault soak",
+  "verdict": "KILLED",
+  "detected_by": "fault soak: bad frame accepted",
+  "failing_tests": [
+   "test_fault_soak",
+   "test_rx_error_classes",
+   "test_soft_reset_recovery"
+  ],
+  "first_failure": "AssertionError: frame wrongly accepted (phy stats {'looped': 3, 'crc_flipped': 0, 'rx_er': 1, 'dropped_fault': 0, 'dropped_link': 0, 'tx_bad_fcs': 0, 'tx_er': 0"
+ },
+ {
+  "id": "rx-overwrites-held-buffer",
+  "file": "nic_top.sv",
+  "bug": "a new frame is written into the buffer the host still owns",
+  "expect": "data compare",
+  "verdict": "KILLED",
+  "detected_by": "error-class test: held frame overwritten",
+  "failing_tests": [
+   "test_rx_error_classes"
+  ],
+  "first_failure": "AssertionError: assert b'\\xff\\xff\\xff\\xff\\xff\\xff\\x02\\x00^\\x10\\x00\\xb7\\x88\\xb5\\x9b\\xfb/\\xaa\\xf8\\xa0\\xe1\\x90\\'^=u\\xe0\\xd0\\x0e\\t~q\\\\\\x90\\xbcx{\\...e5\\x06{\\x8b\\x8f\\"
+ }
+]

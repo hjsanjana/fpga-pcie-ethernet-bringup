@@ -1,0 +1,80 @@
+{
+ "mmio_read_latency_ns": 40.0,
+ "dma": {
+  "64": {
+   "h2c_ns": 56.0,
+   "h2c_GBps": 1.143,
+   "c2h_ns": 12.0,
+   "c2h_GBps": 5.333
+  },
+  "256": {
+   "h2c_ns": 92.0,
+   "h2c_GBps": 2.783,
+   "c2h_ns": 40.0,
+   "c2h_GBps": 6.4
+  },
+  "512": {
+   "h2c_ns": 140.0,
+   "h2c_GBps": 3.657,
+   "c2h_ns": 80.0,
+   "c2h_GBps": 6.4
+  },
+  "1024": {
+   "h2c_ns": 236.0,
+   "h2c_GBps": 4.339,
+   "c2h_ns": 160.0,
+   "c2h_GBps": 6.4
+  },
+  "2048": {
+   "h2c_ns": 428.0,
+   "h2c_GBps": 4.785,
+   "c2h_ns": 320.0,
+   "c2h_GBps": 6.4
+  }
+ },
+ "h2c_vs_read_latency": {
+  "0": {
+   "h2c_ns": 428.0,
+   "GBps": 4.785,
+   "little_bound_GBps": null
+  },
+  "125": {
+   "h2c_ns": 552.0,
+   "GBps": 3.71,
+   "little_bound_GBps": 8.192
+  },
+  "250": {
+   "h2c_ns": 796.0,
+   "GBps": 2.573,
+   "little_bound_GBps": 4.096
+  },
+  "500": {
+   "h2c_ns": 1300.0,
+   "GBps": 1.575,
+   "little_bound_GBps": 2.048
+  },
+  "750": {
+   "h2c_ns": 1796.0,
+   "GBps": 1.14,
+   "little_bound_GBps": 1.365
+  },
+  "1000": {
+   "h2c_ns": 2300.0,
+   "GBps": 0.89,
+   "little_bound_GBps": 1.024
+  },
+  "1500": {
+   "h2c_ns": 3300.0,
+   "GBps": 0.621,
+   "little_bound_GBps": 0.683
+  }
+ },
+ "tx_burst": {
+  "frames": 16,
+  "frame_bytes": 1514,
+  "wire_utilisation": 0.9987,
+  "payload_Mbps": 984.3,
+  "min_ifg_ns": 104.0,
+  "max_ifg_ns": 104.0
+ }
+}

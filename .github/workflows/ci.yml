@@ -1,0 +1,47 @@
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verilator 5 and Yosys
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends git help2man perl make autoconf g++ flex bison ccache \
+            libfl2 libfl-dev zlib1g zlib1g-dev yosys
+          git clone --depth 1 --branch v5.036 https://github.com/verilator/verilator /tmp/verilator
+          cd /tmp/verilator && autoconf && ./configure && make -j"$(nproc)" && sudo make install
+      - run: pip install -r requirements.txt
+      - name: Lint (RTL + SVA)
+        run: make lint
+      - name: Register map + bring-up suite (PCIe and PHY models, SVA on)
+        run: make test
+      - name: Synthesis estimate
+        run: make synth
+  mutants:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends git help2man perl make autoconf \
+            g++ flex bison libfl2 libfl-dev zlib1g zlib1g-dev
+          git clone --depth 1 --branch v5.036 https://github.com/verilator/verilator /tmp/verilator
+          cd /tmp/verilator && autoconf && ./configure && make -j"$(nproc)" && sudo make install
+      - run: pip install -r requirements.txt
+      - run: make mutants
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mutations
+          path: results/mutations.json

@@ -1,0 +1,32 @@
+{
+ "tool": "Yosys 0.33 (git sha1 2584903a060)",
+ "target": "synth_xilinx -family xcup (out of context)",
+ "LUT": 4156,
+ "FF": 1323,
+ "LUTRAM_cells": 106,
+ "BRAM36_equiv": 1.5,
+ "CARRY": 288,
+ "MUXF": 928,
+ "cells": {
+  "BUFG": 2,
+  "CARRY4": 288,
+  "FDCE": 188,
+  "FDPE": 2,
+  "FDRE": 1064,
+  "FDSE": 69,
+  "INV": 96,
+  "LUT1": 5,
+  "LUT2": 461,
+  "LUT3": 908,
+  "LUT4": 157,
+  "LUT5": 1056,
+  "LUT6": 1569,
+  "MUXF7": 579,
+  "MUXF8": 263,
+  "MUXF9": 86,
+  "RAM32M16": 2,
+  "RAM64M8": 104,
+  "RAMB18E2": 1,
+  "RAMB36E2": 1
+ }
+}

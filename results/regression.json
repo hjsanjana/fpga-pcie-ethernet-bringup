@@ -1,0 +1,53 @@
+{
+ "seed1": {
+  "passed": [
+   "test_enumeration_and_config_space",
+   "test_bar0_registers",
+   "test_dma_completion_error",
+   "test_mdio_phy_bringup",
+   "test_loopback_random",
+   "test_fault_soak",
+   "test_rx_error_classes",
+   "test_link_flap",
+   "test_soft_reset_recovery",
+   "test_full_duplex_dma_backpressure",
+   "test_throughput"
+  ],
+  "failed": [],
+  "sim_ns": {}
+ },
+ "seed2": {
+  "passed": [
+   "test_enumeration_and_config_space",
+   "test_bar0_registers",
+   "test_dma_completion_error",
+   "test_mdio_phy_bringup",
+   "test_loopback_random",
+   "test_fault_soak",
+   "test_rx_error_classes",
+   "test_link_flap",
+   "test_soft_reset_recovery",
+   "test_full_duplex_dma_backpressure",
+   "test_throughput"
+  ],
+  "failed": [],
+  "sim_ns": {}
+ },
+ "seed3": {
+  "passed": [
+   "test_enumeration_and_config_space",
+   "test_bar0_registers",
+   "test_dma_completion_error",
+   "test_mdio_phy_bringup",
+   "test_loopback_random",
+   "test_fault_soak",
+   "test_rx_error_classes",
+   "test_link_flap",
+   "test_soft_reset_recovery",
+   "test_full_duplex_dma_backpressure",
+   "test_throughput"
+  ],
+  "failed": [],
+  "sim_ns": {}
+ }
+}
